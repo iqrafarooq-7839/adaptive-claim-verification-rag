@@ -10,6 +10,15 @@
 \usepackage{algorithm}
 \usepackage[noend]{algpseudocode}
 \usepackage{textcomp}
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{2}
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 
 \begin{document}
@@ -41,13 +50,13 @@ Each ingredient of our method therefore exists on its own: claim-level verificat
 
 The study addresses two research questions. \textbf{RQ1:} How accurately can claim-level verification detect unsupported answers, and which verifier and premise construction does it need, compared with cheap-only verification, uniform verification and existing factual-consistency detectors? \textbf{RQ2:} When does selective verification, which sends only uncertain claims to the verifier, pay off: how much verification cost does it save at a given detection quality, compared with random and confidence-based escalation at the same budget? Both are answered on the full HaluBench test set and on multi-hop HotpotQA claims with exact labels. How often generated multi-hop answers contain unsupported claims under different retrievers, which requires judge-labelled generations, is left to future work.
 
-We study an adaptive claim-level evidence verifier (Fig. 1) that scores each claim with cheap, calibrated signals and sends only uncertain claims to a stronger verifier. The evidence supports four contributions. (a) \textit{Verifier choice:} the inference model, not the gate, decides detection quality; we show that the original verifier rejected correct short answers that were rewritten as hypotheses and that a stronger inference model fixes most of these errors. (b) \textit{When selective verification pays off:} a matched-budget evaluation, with paired bootstrap tests and a deployable per-answer threshold, shows that escalating uncertain claims beats random and confidence-based escalation at every budget but saves only a moderate share of the cost. (c) \textit{Premise coverage:} on multi-hop claims with exact labels whether the premise covers all supporting documents matters more than the choice of verifier. (d) \textit{Reproduction:} controlled experiments show that the gap between the printed retrieval scores of the base benchmark~\cite{mala_ml} and its public code comes from question-scoped document identifiers that count duplicate sentences as non-relevant. Section II reviews related work, Section III describes data and method, Section IV reports the experiments, Section V discusses the findings, and Section VI concludes.
+We study an adaptive claim-level evidence verifier (Fig.~\ref{fig:f1}) that scores each claim with cheap, calibrated signals and sends only uncertain claims to a stronger verifier. The evidence supports four contributions. (a) \textit{Verifier choice:} the inference model, not the gate, decides detection quality; we show that the original verifier rejected correct short answers that were rewritten as hypotheses and that a stronger inference model fixes most of these errors. (b) \textit{When selective verification pays off:} a matched-budget evaluation, with paired bootstrap tests and a deployable per-answer threshold, shows that escalating uncertain claims beats random and confidence-based escalation at every budget but saves only a moderate share of the cost. (c) \textit{Premise coverage:} on multi-hop claims with exact labels whether the premise covers all supporting documents matters more than the choice of verifier. (d) \textit{Reproduction:} controlled experiments show that the gap between the printed retrieval scores of the base benchmark~\cite{mala_ml} and its public code comes from question-scoped document identifiers that count duplicate sentences as non-relevant. Section II reviews related work, Section III describes data and method, Section IV reports the experiments, Section V discusses the findings, and Section VI concludes.
 
 \section{Related Work}
 
 Research on hallucination in retrieval-augmented systems has converged on a shared vocabulary but not on a shared remedy. The field now distinguishes factuality errors, where an answer contradicts world knowledge, from faithfulness errors, where it departs from the evidence the system was given, and broad overviews of the area~\cite{huang_tois},~\cite{huang_csur},~\cite{cheng_tois},~\cite{ni_csur},~\cite{rahman_air},~\cite{naser_lre} consistently name two unresolved issues: verification at the granularity of individual claims, and the computational cost that such verification incurs. Both issues are acknowledged far more often than they are measured, and that imbalance frames the present study.
 
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering
 \caption{Comparison of verification method families: mechanism, compared unit and evidence, cost, main limitation and typical evaluation data. LLM: large language model; NLI: natural language inference; QA: question answering.}
 \label{tab:t1}
@@ -79,7 +88,7 @@ A second body of work therefore verifies the output itself. Its methods differ m
 
 A third body of work spends computation selectively, which is the idea the present method builds on. Generators can trigger new retrieval when their own next-sentence confidence is low~\cite{jiang_flare}; hallucinations can be detected by sampling several answers and measuring their agreement~\cite{manakul_selfcheck}; claim risk can be estimated by repeated self-verification and then calibrated~\cite{pal_dai}; passages of intermediate confidence can be sent to an external audit before generation~\cite{kirubavathi_sr}; and reasoning steps can be scored by trained process-reward models~\cite{sun_rearter}. These approaches demonstrate that uncertainty is a useful signal for allocating effort, but they compute it from the generator's own behaviour, apply it before generation, or require additional generations and trained reward models. None of them uses signals computed against the retrieved evidence to decide which generated claims deserve an expensive check.
 
-Table I summarizes the method families along the four dimensions that matter for this decision: the verification mechanism, the unit and evidence that are compared, the cost per answer, and the main limitation, together with the data on which each family has typically been evaluated. The comparison shows that the field has developed strong verifiers that are applied uniformly and selective mechanisms that are applied to retrieval or to the generator, but that the two have not been joined at the level of output claims and retrieved evidence. The method proposed here occupies that gap: it decides per claim, from cheap evidence-based signals, whether the expensive verifier is needed, and it is evaluated on detection quality and cost together, against random and confidence-based escalation at matched budgets.
+Table~\ref{tab:t1} summarizes the method families along the four dimensions that matter for this decision: the verification mechanism, the unit and evidence that are compared, the cost per answer, and the main limitation, together with the data on which each family has typically been evaluated. The comparison shows that the field has developed strong verifiers that are applied uniformly and selective mechanisms that are applied to retrieval or to the generator, but that the two have not been joined at the level of output claims and retrieved evidence. The method proposed here occupies that gap: it decides per claim, from cheap evidence-based signals, whether the expensive verifier is needed, and it is evaluated on detection quality and cost together, against random and confidence-based escalation at matched budgets.
 
 \section{Materials and Methods}
 
@@ -89,7 +98,7 @@ Table I summarizes the method families along the four dimensions that matter for
 
 \textbf{HaluBench} (Hugging Face \textit{PatronusAI/HaluBench}) contains about 15,000 context--question--answer triplets from six sources (HaluEval, DROP, RAGTruth, FinanceBench, PubMedQA and CovidQA), each labelled as faithful (PASS) or hallucinated (FAIL)~\cite{mala_ml}. Rows with missing fields and exact duplicates are removed, leaving 14,888 answers. Unlike our first version, which used the 1,200-answer sample of~\cite{mala_ml}, all of them are used: a development set (30\%, 4,466 answers, stratified by source) is used only for fitting calibrators and selecting thresholds, and a test set (70\%, 10,422 answers) for all reported results. HaluEval contributes two thirds of the rows and has short, easy passages, so we also report the F1 averaged over the six sources (macro-F1). Download links and access dates for all datasets are listed in the Data and Code Availability section.
 
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering
 \caption{Datasets, partitions and their role.}
 \label{tab:t2}
@@ -124,9 +133,9 @@ where F1 is computed for unsupported answers, $\tau$ is the verifier threshold a
 
 \subsection{Proposed Methodology}
 
-\textit{Overview:} The verifier runs after generation and does not change the retriever or generator. It has four stages: claim extraction, cheap support scoring, uncertainty gating and full verification (Fig. 1).
+\textit{Overview:} The verifier runs after generation and does not change the retriever or generator. It has four stages: claim extraction, cheap support scoring, uncertainty gating and full verification (Fig.~\ref{fig:f1}).
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1.pdf}
 \caption{Workflow of the proposed method. The upper row (grey) is the reproduced RAG pipeline of~\cite{mala_ml}; the dashed region is the proposed verifier, whose stages are numbered in execution order. Confident claims bypass the verifier (dashed path).}
@@ -202,9 +211,9 @@ p_i=\sigma\bigl(w^{\top}\phi_i+b\bigr)
 
 \subsection{Experimental Setup and Implementation}
 
-Experiments run on free Kaggle instances with two NVIDIA Tesla T4 GPUs (15 GB each) and 31 GB RAM, with Python 3, PyTorch, Hugging Face Transformers, sentence-transformers, scikit-learn, SciPy and pytrec\_eval. All settings are in one configuration file, the seed is 42 everywhere, decoding is greedy, and judge responses are cached, so every run is repeatable. Three experiments are run. \textbf{E1} reproduces the retrieval stage of the base paper on 10,000 training questions and investigates the gap to the printed values. \textbf{E2} evaluates all verifier variants on the full HaluBench test set (10,422 answers), including matched-budget comparisons, ablations, error analyses and claim-level labels. \textbf{E3} tests the verifier on multi-hop HotpotQA, on 1,400 final-answer claims and 280 intermediate bridge-fact claims with exact labels. The runs used about 5 h (E2), 0.0 h (third-round analyses and intermediate claims) and 1.5 h (E1 investigation and E3 final-answer claims) of GPU time, in addition to the 2.3 h retrieval run of Table VI. Table III lists the models and Table IV the hyperparameters.
+Experiments run on free Kaggle instances with two NVIDIA Tesla T4 GPUs (15 GB each) and 31 GB RAM, with Python 3, PyTorch, Hugging Face Transformers, sentence-transformers, scikit-learn, SciPy and pytrec\_eval. All settings are in one configuration file, the seed is 42 everywhere, decoding is greedy, and judge responses are cached, so every run is repeatable. Three experiments are run. \textbf{E1} reproduces the retrieval stage of the base paper on 10,000 training questions and investigates the gap to the printed values. \textbf{E2} evaluates all verifier variants on the full HaluBench test set (10,422 answers), including matched-budget comparisons, ablations, error analyses and claim-level labels. \textbf{E3} tests the verifier on multi-hop HotpotQA, on 1,400 final-answer claims and 280 intermediate bridge-fact claims with exact labels. The runs used about 5 h (E2), 0.0 h (third-round analyses and intermediate claims) and 1.5 h (E1 investigation and E3 final-answer claims) of GPU time, in addition to the 2.3 h retrieval run of Table~\ref{tab:t6}. Table~\ref{tab:t3} lists the models and Table~\ref{tab:t4} the hyperparameters.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Models used in the reproduction and in the verifier.}
 \label{tab:t3}
@@ -225,7 +234,7 @@ Verifiers & NLI-base: cross-encoder/nli-deberta-v3-base; NLI-large: MoritzLaurer
 \end{tabularx}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Hyperparameters (retrieval settings follow~\cite{mala_ml} and its repository).}
 \label{tab:t4}
@@ -250,7 +259,7 @@ Statistics & HaluBench dev/test 30/70 stratified by source; 1,000 bootstrap resa
 
 Retrieval is measured with mean average precision (MAP@$k$) and normalized discounted cumulative gain (NDCG@$k$), and end-to-end quality with the judge-based measures of the base paper, so that the reproduction is comparable~\cite{mala_ml}. For the verifier the positive class is an unsupported answer or claim. Precision, recall and F1 follow claim-verification practice~\cite{rahman_air},~\cite{naser_lre}; because HaluEval provides two thirds of HaluBench, we also report the F1 averaged over the six sources (macro-F1). The area under the receiver operating characteristic curve (AUROC) measures ranking quality independent of thresholds; expected calibration error (ECE) checks the probabilities that drive the gate, as in~\cite{pal_dai}; and the verifier call rate and seconds per answer measure cost~\cite{cheng_tois}. Claim-level faithfulness is the share of supported claims among the claims that are kept.
 
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering
 \caption{Evaluation metrics, definitions and purpose.}
 \label{tab:t5}
@@ -275,9 +284,9 @@ Call rate, latency & Escalated claims / all claims; seconds per answer & Verific
 
 \subsection{Baseline Implementation and Reproduction}
 
-The principal reference is Mala et al.~\cite{mala_ml}. The reproduction follows the published method and the authors' public repository: the sentence-level corpus, the five retrievers, the hybrid with linear interpolation and cross-encoder reranking, and the evaluation protocol of the retrieval stage. Documented deviations: BM25 uses a sparse-matrix implementation with Lucene's idf and Pyserini's default parameters; SPLADE keeps at most 256 terms per sentence; and retrieval is scored on 10,000 sampled questions against the full corpus. Table VI compares reported and reproduced retrieval values.
+The principal reference is Mala et al.~\cite{mala_ml}. The reproduction follows the published method and the authors' public repository: the sentence-level corpus, the five retrievers, the hybrid with linear interpolation and cross-encoder reranking, and the evaluation protocol of the retrieval stage. Documented deviations: BM25 uses a sparse-matrix implementation with Lucene's idf and Pyserini's default parameters; SPLADE keeps at most 256 terms per sentence; and retrieval is scored on 10,000 sampled questions against the full corpus. Table~\ref{tab:t6} compares reported and reproduced retrieval values.
 
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering
 \caption{Retrieval on HotpotQA: values printed in~\cite{mala_ml} (Tables 1 and 3), values saved in the outputs of the authors' public notebooks (all 90,447 questions), and our reproduction (mean over 10,000 sampled questions; 95\% CI half-width $\le$ 0.0063). --- : no saved output. * Linear interpolation 0.7/0.3 with CombMNZ weighting. ** Cross-encoder reranking of the top-20 candidates per retriever.}
 \label{tab:t6}
@@ -301,13 +310,13 @@ Hybrid LI + Rerank & 0.3139 & 0.5451** & 0.5648 & 0.3863 & 0.6353** & 0.6556 \\
 \end{tabularx}
 \end{table*}
 
-\textit{Investigation of the gap:} Our scores agree with the outputs saved in the authors' notebooks to within 0.005 MAP@10 for the single retrievers, but are 0.14--0.25 higher than the printed values. The printed values come from intermediate files (\textit{*\_modified\_metrics.csv}) that are not in the repository, built from a per-question table of passages with ids. We therefore re-ran BM25 on the same 10,000 questions under controlled variants of corpus construction, relevance labels and metric code (Table XV in Appendix A). (A) is our setting: identical sentences are stored once and the de-duplicated supporting sentences are relevant. (B) gives every question its own copy of its supporting paragraphs, with ids scoped to the question, as in the authors' per-question table; only the question's own copies are relevant. (C) scores the run of (B) by text identity, so that a retrieved copy of a relevant sentence counts, and identical copies collapse to one rank. (D) recomputes (A) with pytrec\_eval.
+\textit{Investigation of the gap:} Our scores agree with the outputs saved in the authors' notebooks to within 0.005 MAP@10 for the single retrievers, but are 0.14--0.25 higher than the printed values. The printed values come from intermediate files (\textit{*\_modified\_metrics.csv}) that are not in the repository, built from a per-question table of passages with ids. We therefore re-ran BM25 on the same 10,000 questions under controlled variants of corpus construction, relevance labels and metric code (Table~\ref{tab:t14} in Appendix A). (A) is our setting: identical sentences are stored once and the de-duplicated supporting sentences are relevant. (B) gives every question its own copy of its supporting paragraphs, with ids scoped to the question, as in the authors' per-question table; only the question's own copies are relevant. (C) scores the run of (B) by text identity, so that a retrieved copy of a relevant sentence counts, and identical copies collapse to one rank. (D) recomputes (A) with pytrec\_eval.
 
 The metric code is not the cause: pytrec\_eval reproduces our implementation to the fourth decimal (D). Corpus construction and relevance labels are. With question-scoped ids (B) the corpus grows from 338,582 to 584,351 sentences because supporting paragraphs shared by several questions are stored once per question, and BM25 cannot tell the copies apart: 18.4\% of all top-10 slots hold a copy of a relevant sentence that belongs to another question and is scored as non-relevant. This alone lowers MAP@10 from 0.485 to 0.335 and NDCG@10 from 0.585 to 0.449, which explains about three quarters of the gap to the printed values (0.285 and 0.356). Scoring the same run by text identity (C) recovers 0.465. The remaining difference of about 0.05 cannot be resolved without the missing files; plausible causes are further copies (for example from the full training and validation pool) or a different qrels file. We conclude that the printed numbers penalize duplicate sentences as errors, and that de-duplicated relevance (A) measures retrieval quality correctly; the relative order of methods is the same under both.
 
-Fig. 2 shows the end-to-end values reported in~\cite{mala_ml}: for the two larger generators, hybrid retrieval raises accuracy and the hallucination rate together, which motivates verifying the generated claims themselves.
+Fig.~\ref{fig:f2} shows the end-to-end values reported in~\cite{mala_ml}: for the two larger generators, hybrid retrieval raises accuracy and the hallucination rate together, which motivates verifying the generated claims themselves.
 
-\begin{figure}[t]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig2.pdf}
 \caption{End-to-end results reported in~\cite{mala_ml} (C = Contriever, H = Hybrid LI + Rerank). Hybrid retrieval raises accuracy and hallucination together for Qwen3-4B and Llama-3.1-8B, the trade-off that motivates claim-level verification.}
@@ -316,9 +325,9 @@ Fig. 2 shows the end-to-end values reported in~\cite{mala_ml}: for the two large
 
 \subsection{Experimental Results and Comparative Analysis}
 
-Table VII reports all methods on the 10,422 HaluBench test answers; every threshold is selected on the 4,466 development answers. Following the remark that the verifier must be improved before the gate can help, we first compare verifiers under uniform verification (B2), then the gate at matched budgets.
+Table~\ref{tab:t7} reports all methods on the 10,422 HaluBench test answers; every threshold is selected on the 4,466 development answers. Following the remark that the verifier must be improved before the gate can help, we first compare verifiers under uniform verification (B2), then the gate at matched budgets.
 
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering
 \caption{Detection of unsupported answers on the full HaluBench test set (10,422 answers, 48.7\% unsupported). Thresholds selected on the development set ($\tau$ = 0.7 for NLI-base, 0.8 for NLI-large and HHEM, 0.55 for MiniCheck). The cheap stage costs 0.023 s per answer (0.028 s with the small NLI features of the revised method). Revised = 8 features, disagreement gate (Eq. (5)) and NLI-large. Verifier time = call rate $\times$ claims per answer (1.32) $\times$ seconds per claim. All confidence intervals are percentile bootstrap intervals over test answers (1,000 resamples).}
 \label{tab:t7}
@@ -346,22 +355,22 @@ Revised, $\lambda$ = 0.05 ($\theta$* = 0.625) & 0.738 & 0.744 & 0.741 [0.731, 0.
 \end{tabularx}
 \end{table*}
 
-\textit{The verifier was the main weakness:} With the NLI-base model used in the first version, uniform verification (F1 0.669) is barely above flagging every answer (0.655). Replacing it by a larger NLI model trained on more inference data (DeBERTa-v3-large on MNLI, FEVER, ANLI, LingNLI and WANLI) raises F1 to 0.753 and AUROC to 0.816 at the same cost per call (paired bootstrap difference +0.084, 95\% CI [0.075, 0.093]; versus flag-all +0.098 [0.088, 0.107]). It also beats the trained factual-consistency detectors: HHEM-2.1 reaches 0.693--0.695 (+0.040 over flag-all) and MiniCheck 0.657--0.661 (+0.002, $p$ = 0.62), at 4--9 times the verifier time, because they read the whole passage. The two detectors have a better macro-F1 than NLI-base, and HHEM is the best method on RAGTruth (Table XVI), so no single verifier dominates on every source. None of the five datasets used to train NLI-large (MNLI, FEVER, ANLI, LingNLI and WANLI) is one of the HaluBench sources or is derived from them, so there is no instance overlap; there is topical overlap, since FEVER and part of ANLI use Wikipedia text, as do HaluEval (through HotpotQA) and DROP, which may favour the verifier on these two sources.
+\textit{The verifier was the main weakness:} With the NLI-base model used in the first version, uniform verification (F1 0.669) is barely above flagging every answer (0.655). Replacing it by a larger NLI model trained on more inference data (DeBERTa-v3-large on MNLI, FEVER, ANLI, LingNLI and WANLI) raises F1 to 0.753 and AUROC to 0.816 at the same cost per call (paired bootstrap difference +0.084, 95\% CI [0.075, 0.093]; versus flag-all +0.098 [0.088, 0.107]). It also beats the trained factual-consistency detectors: HHEM-2.1 reaches 0.693--0.695 (+0.040 over flag-all) and MiniCheck 0.657--0.661 (+0.002, $p$ = 0.62), at 4--9 times the verifier time, because they read the whole passage. The two detectors have a better macro-F1 than NLI-base, and HHEM is the best method on RAGTruth (Table~\ref{tab:t15}), so no single verifier dominates on every source. None of the five datasets used to train NLI-large (MNLI, FEVER, ANLI, LingNLI and WANLI) is one of the HaluBench sources or is derived from them, so there is no instance overlap; there is topical overlap, since FEVER and part of ANLI use Wikipedia text, as do HaluEval (through HotpotQA) and DROP, which may favour the verifier on these two sources.
 
 \textit{Why NLI rejected supported answers:} Uniform NLI-base flags 3,091 supported test answers. Of the 4,163 claims it rejects in them, 59.0\% are short answers wrapped in the template ``The answer to the question $q$ is $a$.'', which turns a correct span into a hypothesis that the premise rarely states literally; 5.1\% are claims whose content words occur in the passage but not in the four-sentence premise; and 35.9\% are model errors with the evidence present (mostly paraphrases and arithmetic, as in DROP). NLI-large rejects 1,913 claims in 1,317 supported answers, and the template share falls to 37.7\%: the larger model handles the template far better, which is the main source of its gain. The premise share rises to 8.7\%, so premise construction becomes relatively more important once the verifier is stronger. Calibrated thresholds are used throughout ($\tau$ is selected on the development set), and the always-unsupported baseline is the flag-all row.
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig3.pdf}
 \caption{F1 on the HaluBench test set (10,422 answers) when a fixed share of all claims is sent to the verifier (matched budgets). Claims are ranked globally over the whole test set by each strategy's priority, which is an offline analysis (the deployable per-answer gate is reported in Table VIII); random escalation is the mean of five seeds (SD $\le$ 0.004). Budget 0 is cheap-only verification (B1) and budget 1 is uniform verification (B2). Dotted reference levels: flagging every answer (F1 0.655) and uniform verification (0.753 with NLI-large, 0.669 with NLI-base). The disagreement gate coincides with the uncertainty gate within 0.002 and is not drawn. With NLI-large, latency grows from 0.023 s per answer at budget 0 to 0.042 s at budget 1.}
 \label{fig:f3}
 \end{figure*}
 
-\textit{Selective escalation at matched budgets:} Because a threshold selected with one $\lambda$ hides the trade-off, Fig. 3 and Table VIII compare escalation strategies at the same share of verified claims. Escalating the most uncertain claims is clearly better than escalating at random: at 10\% of the claims the uncertainty gate reaches F1 0.678 against 0.659, at 30\% 0.723 against 0.680 and at 50\% 0.743 against 0.700. Escalating 75\% of the claims gives F1 0.757, slightly above uniform verification (0.753), at three quarters of the cost. Escalating the claims with the lowest cheap support first, a confidence-based alternative, is worse than random up to a budget of 30\%, because those claims are already rejected correctly by the cheap stage. The gain over random is however modest at small budgets: with 10\% of the calls the gate recovers 29\% of the F1 gap between cheap-only and uniform verification, and with 30\% it recovers 71\%. The same ordering holds with NLI-base, where verifying everything is worse than verifying the uncertain half (0.669 at budget 1 against 0.723 at 0.5). The differences are statistically reliable: a paired bootstrap over test answers gives uncertainty minus random (mean of five seeds) +0.019 [0.013, 0.023] at 10\%, +0.043 [0.036, 0.050] at 30\% and +0.044 [0.038, 0.050] at 50\% (all $p$ $<$ 0.001).
+\textit{Selective escalation at matched budgets:} Because a threshold selected with one $\lambda$ hides the trade-off, Fig.~\ref{fig:f3} and Table~\ref{tab:t8} compare escalation strategies at the same share of verified claims. Escalating the most uncertain claims is clearly better than escalating at random: at 10\% of the claims the uncertainty gate reaches F1 0.678 against 0.659, at 30\% 0.723 against 0.680 and at 50\% 0.743 against 0.700. Escalating 75\% of the claims gives F1 0.757, slightly above uniform verification (0.753), at three quarters of the cost. Escalating the claims with the lowest cheap support first, a confidence-based alternative, is worse than random up to a budget of 30\%, because those claims are already rejected correctly by the cheap stage. The gain over random is however modest at small budgets: with 10\% of the calls the gate recovers 29\% of the F1 gap between cheap-only and uniform verification, and with 30\% it recovers 71\%. The same ordering holds with NLI-base, where verifying everything is worse than verifying the uncertain half (0.669 at budget 1 against 0.723 at 0.5). The differences are statistically reliable: a paired bootstrap over test answers gives uncertainty minus random (mean of five seeds) +0.019 [0.013, 0.023] at 10\%, +0.043 [0.036, 0.050] at 30\% and +0.044 [0.038, 0.050] at 50\% (all $p$ $<$ 0.001).
 
-\textit{Deployable gate:} Ranking claims over the whole test set is not possible in deployment, where answers arrive one at a time. We therefore also fix, on the development set, the threshold $\theta$ that escalates a given share of the development claims and apply it to each test answer independently. The realized budgets stay within two percentage points of the targets (for example 9.7\% for 10\% and 30.7\% for 30\%), and F1 differs from the global ranking by at most 0.002 (Table VIII), so the offline curves are a faithful estimate of what the per-answer gate achieves.
+\textit{Deployable gate:} Ranking claims over the whole test set is not possible in deployment, where answers arrive one at a time. We therefore also fix, on the development set, the threshold $\theta$ that escalates a given share of the development claims and apply it to each test answer independently. The realized budgets stay within two percentage points of the targets (for example 9.7\% for 10\% and 30.7\% for 30\%), and F1 differs from the global ranking by at most 0.002 (Table~\ref{tab:t8}), so the offline curves are a faithful estimate of what the per-answer gate achieves.
 
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering
 \caption{F1 at matched verifier budgets (share of claims escalated) on the HaluBench test set. Upper rows: global ranking over the test set (offline); $\Delta$: paired bootstrap difference of F1 between uncertainty and random escalation (mean of five seeds, 2,000 resamples). Lower rows: deployable gate with $\theta$ fixed on the development set and applied per answer, with the realized share of escalated claims. Budget 0 (cheap only): 0.648 with 4 features, 0.667 with 8; budget 1 (uniform): 0.753 with NLI-large, 0.669 with NLI-base.}
 \label{tab:t8}
@@ -388,7 +397,7 @@ Deployable gate, NLI-large, 8 feat.: F1 (realized budget) & 0.677 (5.6\%) & 0.68
 \end{tabularx}
 \end{table*}
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Operating point of the revised method (8 features, disagreement gate, NLI-large) selected on the development set for each price $\lambda$ of a verifier call (Eq. (1)), evaluated on the test set.}
 \label{tab:t9}
@@ -408,15 +417,15 @@ Deployable gate, NLI-large, 8 feat.: F1 (realized budget) & 0.677 (5.6\%) & 0.68
 \end{tabularx}
 \end{table}
 
-\textit{Trade-off over $\theta$ and $\lambda$:} Table IX lists the operating point that Eq. (1) selects for each $\lambda$. With $\lambda$ = 0.3, the value used in the first version, the revised method selects $\theta$ = 1 and makes no call: once the cheap stage has 8 features, the expected F1 gain of a call is smaller than its price, and the method degenerates to cheap-only verification (F1 0.667; +0.017 over the original B3, CI [0.007, 0.026], and +0.011 over flag-all, CI [$-$0.0001, 0.023]). With $\lambda$ = 0.1 it verifies 42\% of the claims for F1 0.732, and with $\lambda$ = 0.05 53\% for 0.741. Lowering $\theta$ moved AUROC non-monotonically because the answer risk of Eq. (6) mixes calibrated cheap probabilities with raw verifier scores. After Platt scaling of the verifier scores on the development set, AUROC no longer drops anywhere along the $\theta$ curve (1 drop before, 0 after) and rises at every operating point that uses the verifier (for example 0.734 to 0.751 at $\lambda$ = 0.1), while F1 is unchanged within 0.002, because the decisions are the same. The choice of $\lambda$ is therefore a deployment decision; we report the whole curve rather than a single point.
+\textit{Trade-off over $\theta$ and $\lambda$:} Table~\ref{tab:t9} lists the operating point that Eq. (1) selects for each $\lambda$. With $\lambda$ = 0.3, the value used in the first version, the revised method selects $\theta$ = 1 and makes no call: once the cheap stage has 8 features, the expected F1 gain of a call is smaller than its price, and the method degenerates to cheap-only verification (F1 0.667; +0.017 over the original B3, CI [0.007, 0.026], and +0.011 over flag-all, CI [$-$0.0001, 0.023]). With $\lambda$ = 0.1 it verifies 42\% of the claims for F1 0.732, and with $\lambda$ = 0.05 53\% for 0.741. Lowering $\theta$ moved AUROC non-monotonically because the answer risk of Eq. (6) mixes calibrated cheap probabilities with raw verifier scores. After Platt scaling of the verifier scores on the development set, AUROC no longer drops anywhere along the $\theta$ curve (1 drop before, 0 after) and rises at every operating point that uses the verifier (for example 0.734 to 0.751 at $\lambda$ = 0.1), while F1 is unchanged within 0.002, because the decisions are the same. The choice of $\lambda$ is therefore a deployment decision; we report the whole curve rather than a single point.
 
-\textit{Confidently wrong cheap predictions:} On the 9,330 single-claim test answers the cheap stage (4 features) makes 2,679 errors; 480 of them (17.9\%) are confident (|2$p$ $-$ 1| $\ge$ 0.5), so no uncertainty threshold below 0.5 sends them to the verifier. The disagreement term of Eq. (5) was meant to catch them, but it flags 0.6\% of the confident errors and 2.8\% of the confident correct predictions; with 8 features, 1.2\% against 0.9\%. A contradiction from the small NLI model is even less specific (28.8\% of confident errors against 38.1\% of confident correct predictions). The two cheap signals therefore err together, and the disagreement gate coincides with the uncertainty gate at every budget (Table VIII). Catching confident errors needs a signal that is independent of the cheap features, such as the strong verifier itself.
+\textit{Confidently wrong cheap predictions:} On the 9,330 single-claim test answers the cheap stage (4 features) makes 2,679 errors; 480 of them (17.9\%) are confident (|2$p$ $-$ 1| $\ge$ 0.5), so no uncertainty threshold below 0.5 sends them to the verifier. The disagreement term of Eq. (5) was meant to catch them, but it flags 0.6\% of the confident errors and 2.8\% of the confident correct predictions; with 8 features, 1.2\% against 0.9\%. A contradiction from the small NLI model is even less specific (28.8\% of confident errors against 38.1\% of confident correct predictions). The two cheap signals therefore err together, and the disagreement gate coincides with the uncertainty gate at every budget (Table~\ref{tab:t8}). Catching confident errors needs a signal that is independent of the cheap features, such as the strong verifier itself.
 
 \subsection{Ablation Studies and Additional Validation}
 
-All ablations are compared at matched budgets, with NLI-large as verifier unless stated (Table X). For the cheap stage we also report the AUROC and ECE of the calibrated probability on single-claim test answers.
+All ablations are compared at matched budgets, with NLI-large as verifier unless stated (Table~\ref{tab:t10}). For the cheap stage we also report the AUROC and ECE of the calibrated probability on single-claim test answers.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Ablations on the HaluBench test set at matched budgets (uncertainty gate). AUROC and ECE of the calibrated support probability on single-claim answers. Premise rows use NLI-base and the 4-feature cheap stage.}
 \label{tab:t10}
@@ -445,7 +454,7 @@ Evidence chain (NLI-base) & --- & --- & 0.648 & 0.676 & 0.716 & 0.723 \\
 
 \textit{Cheap stage:} Calibration and coverage features matter: the similarity feature alone reaches F1 0.453 without escalation and raw similarity 0.355, against 0.648 for the calibrated four-feature model. The contradiction-sensitive features improve the F1 of the cheap stage (0.648 $\rightarrow$ 0.667) and macro-F1 (0.519 $\rightarrow$ 0.566) and cut the ECE from 0.232 to 0.089, but they slightly lower the AUROC of the claim probability (0.800 $\rightarrow$ 0.776) and give no gain once claims are escalated (0.720 against 0.723 at 30\%). Removing the small NLI features costs most (0.708 at 30\%); removing negation and number mismatch changes nothing. \textbf{Premise.} On HaluBench, whose passages are short and whose questions are mostly single-hop, the single most similar sentence is the best premise for NLI-base (0.732 at 30\%), and neither longer top-$m$ premises nor the evidence chain help; the multi-hop test below gives a different picture.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Preliminary claim-level evaluation on HaluBench with silver claim labels from an LLM judge (Qwen2.5-7B-Instruct; 300 development and 600 test claims from multi-claim and single-claim answers, 48.5\% unsupported).}
 \label{tab:t11}
@@ -473,7 +482,7 @@ HHEM-2.1, passage & 0.770 & --- & 0.717 \\
 
 \textit{Claim extraction:} 89.5\% of the test answers yield one claim, and the mean is 1.32 (RAGTruth 5.33, PubMedQA 1.75). The eight-claim cap is reached by 145 answers (1.4\%), 52 of them unsupported, and none of these is unsupported only because of a claim beyond the cap. On 300 multi-sentence answers, LLM decomposition into atomic facts gives 4.50 claims per answer against 3.07 for the rule-based extractor, with the same share of unsupported claims (0.330 against 0.337) and the same answer-level detection with uniform NLI-large (F1 0.608 against 0.611, AUROC 0.647 against 0.641). On this benchmark atomic decomposition therefore adds cost without changing detection; most HaluBench answers are already atomic.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Answer-level aggregation of claim decisions on the HaluBench test set. t is selected on the development set.}
 \label{tab:t12}
@@ -494,13 +503,13 @@ gate at 30\%: share of unsupported claims $\ge$ t & 0.733 & 0.287 \\
 \end{tabularx}
 \end{table}
 
-\textit{Answer-level aggregation:} Flagging an answer as soon as one claim is unsupported penalizes long answers. Table XII compares two alternatives. Requiring at least two unsupported claims (or the only claim of a single-claim answer) raises F1 slightly overall and clearly on the long answers of RAGTruth (0.383 to 0.415 with uniform NLI-large). A threshold on the share of unsupported claims gives the best overall F1 (0.761) but fails on RAGTruth (0.117), because a single share threshold cannot fit answers of one and of five claims at once. The choice of aggregation therefore matters mainly for long answers, where a count-based rule is the safer default; even then RAGTruth stays far below HHEM-2.1 (0.608), which reads each long answer as a whole.
+\textit{Answer-level aggregation:} Flagging an answer as soon as one claim is unsupported penalizes long answers. Table~\ref{tab:t12} compares two alternatives. Requiring at least two unsupported claims (or the only claim of a single-claim answer) raises F1 slightly overall and clearly on the long answers of RAGTruth (0.383 to 0.415 with uniform NLI-large). A threshold on the share of unsupported claims gives the best overall F1 (0.761) but fails on RAGTruth (0.117), because a single share threshold cannot fit answers of one and of five claims at once. The choice of aggregation therefore matters mainly for long answers, where a count-based rule is the safer default; even then RAGTruth stays far below HHEM-2.1 (0.608), which reads each long answer as a whole.
 
 \textit{Numbers and arithmetic:} No method beats flagging every answer on DROP and FinanceBench, whose hallucinations usually involve numbers that must be computed from the evidence, which an entailment model does not do. A deterministic numeric check, which extracts the numbers of a claim and tests whether each appears in the evidence or follows from two evidence numbers by addition, subtraction, multiplication, division or a percentage change, adds one cheap feature (the share of underivable numbers). It raises the F1 of the cheap stage from 0.667 to 0.682, mostly on DROP (0.377 to 0.425) and HaluEval (0.731 to 0.753), but barely helps FinanceBench (0.657 to 0.663), where the relevant numbers sit in long tables and the computations involve more than two operands. Numeric reasoning remains a clear limitation of inference-based verification.
 
 \textit{Leakage check with a grouped split:} [PENDING: the re-run of the main comparisons on a split grouped by passage is in progress and will be inserted here.]
 
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering
 \caption{Multi-hop claims (HotpotQA validation, 1,400 test claims, 50\% unsupported with hard wrong answers): share of premises that contain evidence from both supporting documents, premise length, and claim-level AUROC of each verifier. Gold: the annotated supporting sentences (oracle).}
 \label{tab:t13}
@@ -522,11 +531,11 @@ Gold supporting sentences & 1.000 & --- & 0.757 & 0.927 & 0.759 & 0.729 & 0.945 
 \end{tabularx}
 \end{table*}
 
-\textit{Multi-hop claims that need two documents (E3):} Table XIII uses 1,400 HotpotQA claims with exact labels whose verification needs the two supporting documents among ten paragraphs. Premise construction is the bottleneck: with the gold supporting sentences NLI-large reaches AUROC 0.927, but with the four most similar sentences only 0.785, because 60\% of these premises miss one of the two documents. A single sentence never covers both (AUROC 0.649). Coverage, not length, drives accuracy: top-8 premises cover both documents in 63\% of cases and give the best AUROC (0.822). The evidence chain covers both documents less often than top-4 (34\% against 40\%) with 24\% fewer words, and is slightly worse (0.766); its hop-2 rule, which prefers bridge terms from a different document, often lands in a distractor paragraph that shares the bridge entity. Comparison questions are harder than bridge questions for every premise. MiniCheck and HHEM, run on the same premises, are far behind NLI-large (0.58--0.62), and reading all ten paragraphs does not help them, because the distractors contain the wrong answers. The cheap stage cannot separate these claims (AUROC 0.566 with claim labels, 0.546 with 8 features): every wrong answer is an entity or number that appears in the context, which is exactly what the coverage features reward. Consequently the gate is only useful at large budgets here (F1 with NLI-large and top-4 premises: 0.267 cheap only, 0.502 at 30\%, 0.618 at 50\%, 0.759 uniform).
+\textit{Multi-hop claims that need two documents (E3):} Table~\ref{tab:t13} uses 1,400 HotpotQA claims with exact labels whose verification needs the two supporting documents among ten paragraphs. Premise construction is the bottleneck: with the gold supporting sentences NLI-large reaches AUROC 0.927, but with the four most similar sentences only 0.785, because 60\% of these premises miss one of the two documents. A single sentence never covers both (AUROC 0.649). Coverage, not length, drives accuracy: top-8 premises cover both documents in 63\% of cases and give the best AUROC (0.822). The evidence chain covers both documents less often than top-4 (34\% against 40\%) with 24\% fewer words, and is slightly worse (0.766); its hop-2 rule, which prefers bridge terms from a different document, often lands in a distractor paragraph that shares the bridge entity. Comparison questions are harder than bridge questions for every premise. MiniCheck and HHEM, run on the same premises, are far behind NLI-large (0.58--0.62), and reading all ten paragraphs does not help them, because the distractors contain the wrong answers. The cheap stage cannot separate these claims (AUROC 0.566 with claim labels, 0.546 with 8 features): every wrong answer is an entity or number that appears in the context, which is exactly what the coverage features reward. Consequently the gate is only useful at large budgets here (F1 with NLI-large and top-4 premises: 0.267 cheap only, 0.502 at 30\%, 0.618 at 50\%, 0.759 uniform).
 
-\textit{Intermediate claims:} [PENDING: verification of about 400 intermediate bridge-fact claims (Table XIV) is running and will be inserted here.]
+\textit{Intermediate claims:} [PENDING: verification of about 400 intermediate bridge-fact claims is running and will be inserted here.]
 
-\textit{Per-source errors and calibration:} Table XVI (Appendix B) shows that the cheap stage fails on DROP (F1 0.367), CovidQA (0.343; precision 0.926 but recall 0.211) and RAGTruth, and that no method beats flag-all on DROP and FinanceBench, whose hallucinations often need arithmetic over numbers or tables. NLI-large solves CovidQA (0.896) and HaluEval (0.822), and HHEM is clearly best on the long answers of RAGTruth (0.608). We attributed every wrong decision of the gated methods to the first stage that explains it (extraction, evidence missing from the premise, a confident or a borderline cheap error, or the verifier). Because B3 and the revised method at $\lambda$ = 0.3 almost never escalate, all their errors are cheap-stage errors; borderline errors dominate on HaluEval (1,433 against 106 confident), CovidQA (287 borderline) and DROP, and confident errors on FinanceBench (287); extraction causes 4 errors (RAGTruth). A separate calibrator per source, fitted on that source's development answers and applied to unseen test answers, raises micro-F1 (4 features: 0.648 $\rightarrow$ 0.720; 8 features: 0.667 $\rightarrow$ 0.739) and AUROC (0.747 $\rightarrow$ 0.840), mainly by adapting the decision boundary to HaluEval, but lowers macro-F1 (0.519 $\rightarrow$ 0.515; 0.566 $\rightarrow$ 0.552). It helps the dominant source rather than the hard ones, so we keep a global calibrator; per-source calibration also requires knowing the source at test time.
+\textit{Per-source errors and calibration:} Table~\ref{tab:t15} (Appendix B) shows that the cheap stage fails on DROP (F1 0.367), CovidQA (0.343; precision 0.926 but recall 0.211) and RAGTruth, and that no method beats flag-all on DROP and FinanceBench, whose hallucinations often need arithmetic over numbers or tables. NLI-large solves CovidQA (0.896) and HaluEval (0.822), and HHEM is clearly best on the long answers of RAGTruth (0.608). We attributed every wrong decision of the gated methods to the first stage that explains it (extraction, evidence missing from the premise, a confident or a borderline cheap error, or the verifier). Because B3 and the revised method at $\lambda$ = 0.3 almost never escalate, all their errors are cheap-stage errors; borderline errors dominate on HaluEval (1,433 against 106 confident), CovidQA (287 borderline) and DROP, and confident errors on FinanceBench (287); extraction causes 4 errors (RAGTruth). A separate calibrator per source, fitted on that source's development answers and applied to unseen test answers, raises micro-F1 (4 features: 0.648 $\rightarrow$ 0.720; 8 features: 0.667 $\rightarrow$ 0.739) and AUROC (0.747 $\rightarrow$ 0.840), mainly by adapting the decision boundary to HaluEval, but lowers macro-F1 (0.519 $\rightarrow$ 0.515; 0.566 $\rightarrow$ 0.552). It helps the dominant source rather than the hard ones, so we keep a global calibrator; per-source calibration also requires knowing the source at test time.
 
 \section{Discussion}
 
@@ -550,12 +559,12 @@ Future work follows directly from these findings. The most immediate step is to 
 
 \section*{Appendix A: Reproduction Investigation}
 
-Table XV lists BM25 on the same 10,000 HotpotQA training questions under the four controlled variants of corpus construction, relevance labels and metric code discussed in Section IV-C.
+Table~\ref{tab:t14} lists BM25 on the same 10,000 HotpotQA training questions under the four controlled variants of corpus construction, relevance labels and metric code discussed in Section IV-C.
 
-\begin{table}[t]
+\begin{table}[!htbp]
 \centering
 \caption{Reproduction investigation: BM25 on the same 10,000 HotpotQA training questions under different corpus construction, relevance labels (qrels) and metric code. Relevant documents per question: 2.39 in A and B; no question without a relevant document.}
-\label{tab:t15}
+\label{tab:t14}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
 \renewcommand{\arraystretch}{1.12}
@@ -574,18 +583,18 @@ D as A, pytrec\_eval & 338,582 & 0.4462 & 0.4850 & 0.5355 & 0.5846 \\
 
 \section*{Appendix B: Results by HaluBench Source}
 
-Table XVI gives the F1 of the main methods for each HaluBench source; Section IV-E discusses it together with the error attribution and source-specific calibration.
+Table~\ref{tab:t15} gives the F1 of the main methods for each HaluBench source; Section IV-E discusses it together with the error attribution and source-specific calibration.
 
-\begin{table*}[t]
+\begin{table}[!htbp]
 \centering
-\caption{F1 by HaluBench source on the test set. B1 and the original B3 coincide (B3 escalates 0.2\% of claims).}
-\label{tab:t16}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
+\caption{F1 by HaluBench source on the test set. B1/B3: cheap stage and original gate, which coincide (B3 escalates 0.2\% of claims); Revised: $\lambda$ = 0.3; B2 large: uniform NLI-large.}
+\label{tab:t15}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
 \renewcommand{\arraystretch}{1.12}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\hsize=1.412\hsize}X>{\raggedright\arraybackslash\hsize=0.588\hsize}X>{\raggedright\arraybackslash\hsize=0.824\hsize}X>{\raggedright\arraybackslash\hsize=1.059\hsize}X>{\raggedright\arraybackslash\hsize=1.235\hsize}X>{\raggedright\arraybackslash\hsize=1.118\hsize}X>{\raggedright\arraybackslash\hsize=0.941\hsize}X>{\raggedright\arraybackslash\hsize=0.824\hsize}X}
+\begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash\hsize=1.639\hsize}X>{\raggedright\arraybackslash\hsize=0.675\hsize}X>{\raggedright\arraybackslash\hsize=0.867\hsize}X>{\raggedright\arraybackslash\hsize=0.964\hsize}X>{\raggedright\arraybackslash\hsize=1.060\hsize}X>{\raggedright\arraybackslash\hsize=0.964\hsize}X>{\raggedright\arraybackslash\hsize=0.964\hsize}X>{\raggedright\arraybackslash\hsize=0.867\hsize}X}
 \toprule
-\textbf{Source} & \textbf{n} & \textbf{Flag all} & \textbf{B1 / B3 orig.} & \textbf{Revised ($\lambda$ = 0.3)} & \textbf{B2 NLI-large} & \textbf{MiniCheck} & \textbf{HHEM} \\
+\textbf{Source} & \textbf{n} & \textbf{Flag all} & \textbf{B1/B3} & \textbf{Revised} & \textbf{B2 large} & \textbf{MiniCheck} & \textbf{HHEM} \\
 \midrule
 DROP & 697 & \textbf{0.676} & 0.367 & 0.377 & 0.522 & 0.642 & 0.669 \\
 FinanceBench & 700 & \textbf{0.679} & 0.657 & 0.657 & 0.627 & 0.672 & 0.673 \\
@@ -595,7 +604,7 @@ HaluEval & 7,000 & 0.670 & 0.729 & 0.731 & \textbf{0.822} & 0.664 & 0.709 \\
 PubMedQA & 700 & 0.677 & 0.654 & 0.665 & \textbf{0.708} & 0.696 & 0.687 \\
 \bottomrule
 \end{tabularx}
-\end{table*}
+\end{table}
 
 \section*{Data and Code Availability}
 
@@ -611,6 +620,7 @@ All datasets used in this study are publicly available from the sources below; t
 
 \textbullet{} Code of this study --- \url{https://github.com/iqrafarooq-7839/adaptive-claim-verification-rag} (accessed 24 Nov. 2026)
 
+\FloatBarrier
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 
