@@ -374,7 +374,7 @@ Gate-8F/NLI-large, $\lambda$ = 0.05 ($\theta$* = 0.625) & 0.738 & 0.744 & 0.741 
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig3.pdf}
-\caption{F1 on the HaluBench test set (10,422 answers) when a fixed share of all claims is sent to the verifier (matched budgets). Claims are ranked globally over the whole test set by each strategy's priority, which is an offline analysis (the deployable per-answer gate is reported in Table VIII); random escalation is the mean of five seeds (SD $\le$ 0.004). Budget 0 is cheap-only verification (B1) and budget 1 is uniform verification (B2). Dotted reference levels: flagging every answer (F1 0.655) and uniform verification (0.753 with NLI-large, 0.669 with NLI-base). The disagreement gate coincides with the uncertainty gate within 0.002 and is not drawn. With NLI-large, latency grows from 0.023 s per answer at budget 0 to 0.042 s at budget 1.}
+\caption{F1 on the HaluBench test set (10,422 answers) when a fixed share of all claims is sent to the verifier (matched budgets). Claims are ranked globally over the whole test set by each strategy's priority, which is an offline analysis (the deployable per-answer gate is reported in Table VIII); random escalation is the mean of five seeds (SD $\le$ 0.004). Budget 0 is cheap-only verification (B1) and budget 1 is uniform verification (B2). Grey reference lines: flagging every answer (dotted, F1 0.655) and uniform verification (dashed; 0.753 with NLI-large, 0.669 with NLI-base). Markers show the budgets reported in Table VIII. The disagreement gate coincides with the uncertainty gate within 0.002 and is not drawn. With NLI-large, latency grows from 0.023 s per answer at budget 0 to 0.042 s at budget 1.}
 \label{fig:f3}
 \end{figure*}
 
